@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # ── Frontend: Svelte + Vite → Nginx ──────────────────────────────────────
+  frontend:
+    # Imagen publicada en Docker Hub (compilada con VITE_API_URL=https://alquilaperu-backend-latest.onrender.com)
+    image: carlosguerrero11/alquilaperu-frontend:latest
+    # Digest fijo para reproducibilidad:
+    # carlosguerrero11/alquilaperu-frontend@sha256:85baa12ba857c89799e622d026ef02fbeb191d8171afdd5f44cc35c00f1a14a6
+    container_name: alquilaperu-frontend
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  # ── Backend: Spring Boot ──────────────────────────────────────────────────
+  backend:
+    # Imagen publicada en Docker Hub (modelos actualizados: images/features/amenities/notifications)
+    image: carlosguerrero11/alquilaperu-backend:latest
+    # Digest fijo para reproducibilidad:
+    # carlosguerrero11/alquilaperu-backend@sha256:9650aec2bd77d390863efc461767b52e4308f121e87ea93bd2cd712fcf30c45b
+    container_name: alquilaperu-backend
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    environment:
+      - MONGODB_URI=${MONGODB_URI:-}
+      - PORT=8080
+      - CORS_ALLOWED_ORIGINS=http://localhost:3000
+
+# ── Uso ──────────────────────────────────────────────────────────────────────
+#
+# Arrancar todo (usa imágenes de Docker Hub, sin rebuild):
+#   docker compose up
+#
+# Rebuildar desde Dockerfile (tras cambios en código):
+#   docker compose up --build
+#
+# Solo el backend:
+#   docker compose up backend
+#
+# URLs locales:
+#   Frontend: http://localhost:3000
+#   Backend:  http://localhost:8080/api

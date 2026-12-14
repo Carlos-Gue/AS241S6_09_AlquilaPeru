@@ -1,0 +1,26 @@
+# Dependencias (se instalan dentro del contenedor)
+node_modules
+
+# Carpeta de build previa (se genera dentro del contenedor)
+dist
+
+# Git
+.git
+.gitignore
+
+# Editor
+.vscode
+.kiro
+
+# Logs
+*.log
+npm-debug.log*
+
+# Variables de entorno locales
+.env
+.env.local
+.env.*.local
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

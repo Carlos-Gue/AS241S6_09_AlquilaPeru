@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  backend:
+    # Imagen publicada en Docker Hub (build con modelos actualizados: images/features/amenities/notifications)
+    image: carlosguerrero11/alquilaperu-backend:latest
+    # Digest fijo para reproducibilidad:
+    # carlosguerrero11/alquilaperu-backend@sha256:9650aec2bd77d390863efc461767b52e4308f121e87ea93bd2cd712fcf30c45b
+    container_name: alquilaperu-backend
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    environment:
+      - MONGODB_URI=${MONGODB_URI:-}
+      - PORT=8080
+      - CORS_ALLOWED_ORIGINS=*
+
+# Para correr solo el backend localmente:
+#   docker compose up
+# La API estará en: http://localhost:8080/api
+#
+# Para reconstruir la imagen desde el Dockerfile:
+#   docker compose up --build

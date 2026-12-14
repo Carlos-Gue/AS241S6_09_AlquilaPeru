@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: alquilaperu-backend
+
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb+srv://canete_user:Alquilaperu2026@cluster0.os5gadq.mongodb.net/db_alquilaperu?retryWrites=true&w=majority}
+      database: db_alquilaperu
+
+  # ── Límites de request para Base64 de imágenes y PDFs ──────────────────────
+  # El frontend envía imágenes WebP ≤500 KB y PDFs ≤5 MB en Base64.
+  # Base64 incrementa el tamaño ~33%, así que para 8 imágenes:
+  #   8 × 500 KB × 1.33 ≈ 5.3 MB → usamos 20 MB de margen.
+  # Para PDF solo: 5 MB × 1.33 ≈ 6.7 MB → 20 MB cubre ambos casos.
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+server:
+  port: ${PORT:8080}
+  # Render: necesitamos que el server acepte bodies JSON grandes (Base64)
+  tomcat:
+    max-http-form-post-size: 25MB
+
+app:
+  cors:
+    # En producción (Render) reemplaza con la URL real del frontend.
+    # Acepta múltiples orígenes separados por coma, o usa * para desarrollo.
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:*}
+
+  # ── Límite de tamaño del body JSON (para Base64) ──────────────────────────
+  # Spring Boot usa Jackson; el límite por defecto es suficiente, pero lo
+  # dejamos explícito por si se despliega con configuración restrictiva.
+  jackson:
+    max-string-length: 26214400  # 25 MB en bytes aprox.
+
+logging:
+  level:
+    com.alquilaperu: DEBUG
+    org.springframework.data.mongodb: INFO
